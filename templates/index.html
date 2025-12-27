@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>章節列表</h2>
+<table>
+  <thead><tr><th>#</th><th>章節</th><th>題數</th><th>操作</th></tr></thead>
+  <tbody>
+    {% for ch in chapters %}
+      <tr>
+        <td>{{ ch[0] }}</td>
+        <td>{{ ch[1] }}</td>
+        <td>{{ ch[2] }}</td>
+        <td><a href="{{ url_for('quiz', chapter_id=ch[0]) }}">開始考試</a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p><a href="{{ url_for('admin_reload') }}">[重新解析 Chapter 2 並載入資料]</a></p>
+{% endblock %}

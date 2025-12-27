@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ chapter[1] }} — 選擇考試模式</h2>
+<p>本章節共有 <strong>{{ chapter[2] }}</strong> 題</p>
+
+<form method="post">
+  <fieldset>
+    <legend>考試模式</legend>
+    
+    <!-- 隨機考試 -->
+    <div style="margin-bottom: 1.5rem;">
+      <label>
+        <input type="radio" name="mode" value="random" checked>
+        <strong>隨機考試</strong>
+      </label>
+      <p style="margin: 0.5rem 0 0 1.5rem; color: #666;">
+        從本章節隨機選擇題目進行考試
+        <br>
+        題數：
+        <input type="number" name="size" min="1" max="{{ chapter[2] }}" value="10" style="width: 60px;">
+        題
+      </p>
+    </div>
+    
+    <!-- 全部考試 -->
+    <div>
+      <label>
+        <input type="radio" name="mode" value="all">
+        <strong>全部考試</strong>
+      </label>
+      <p style="margin: 0.5rem 0 0 1.5rem; color: #666;">
+        依序考試本章節的所有 {{ chapter[2] }} 題
+      </p>
+    </div>
+  </fieldset>
+  
+  <div style="margin-top: 2rem;">
+    <button type="submit" style="padding: 0.5rem 1rem; font-size: 1rem;">開始考試</button>
+    <a href="{{ url_for('index') }}" style="margin-left: 1rem; text-decoration: none; color: #666;">返回</a>
+  </div>
+</form>
+{% endblock %}

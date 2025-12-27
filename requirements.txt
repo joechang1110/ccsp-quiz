@@ -1,0 +1,5 @@
+Flask==3.0.0
+Flask-MySQLdb==1.0.1
+mysqlclient==2.2.4
+PyPDF2==3.0.1
+python-dotenv==1.0.1

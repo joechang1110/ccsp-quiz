@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>作答完成</h3>
+<p>得分：<strong>{{score}}</strong> / {{total}}</p>
+<p><a href="{{ url_for('index') }}">回首頁</a></p>
+{% endblock %}

@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<article>
+  <header>
+    <h3>{{ q.chapter }} — 第 {{ q.q_no }} 題</h3>
+  </header>
+  <p style="white-space: pre-wrap;">{{ q.stem }}</p>
+  
+  <!-- 始終顯示選擇題 -->
+  <form id="answer-form" method="post" action="{{ request.path }}" style="margin-bottom: 1rem;">
+    <fieldset>
+      {% for key in ['A','B','C','D'] %}
+        {% if q[key] %}
+        <label style="display: block; margin: 0.5rem 0;">
+          <input type="radio" name="choice" value="{{key}}" 
+            {% if picked == key %}checked{% endif %}
+            onchange="this.form.submit();">
+          <strong>{{key}}.</strong> {{ q[key] }}
+        </label>
+        {% endif %}
+      {% endfor %}
+    </fieldset>
+  </form>
+  
+  <!-- 如果已選擇答案，顯示反饋 -->
+  {% if picked %}
+    <div style="margin: 1rem 0; padding: 1rem; border-radius: 0.5rem; {% if is_correct %}background-color: #d4edda; color: #155724;{% else %}background-color: #f8d7da; color: #721c24;{% endif %}">
+      {% if is_correct %}
+        <strong>✅ 答對了！</strong>
+      {% elif is_correct is not none %}
+        <strong>❌ 答錯，請看解說。</strong>
+      {% endif %}
+    </div>
+    
+    <!-- 顯示正解與解說 -->
+    {% if q.correct %}
+    <details style="margin: 1rem 0;">
+      <summary>顯示正解與解說</summary>
+      <p>正確答案：<strong>{{ q.correct }}</strong></p>
+      <p style="white-space: pre-wrap;">{{ q.explanation }}</p>
+    </details>
+    {% endif %}
+  {% endif %}
+  
+  <!-- 導航按鈕 -->
+  <div style="margin-top: 1.5rem;">
+    <div style="margin-bottom: 1rem;">
+      {% if has_prev %}
+        <a href="javascript:saveAndNavigate('{{ url_for('prev_question') }}')" style="display: inline-block; padding: 0.5rem 1rem; background-color: #6c757d; color: white; text-decoration: none; border-radius: 0.25rem; cursor: pointer;">← 上一題</a>
+      {% endif %}
+      {% if has_next %}
+        <a href="javascript:saveAndNavigate('{{ url_for('next_question') }}')" style="display: inline-block; {% if has_prev %}margin-left: 0.5rem;{% endif %}padding: 0.5rem 1rem; background-color: #007bff; color: white; text-decoration: none; border-radius: 0.25rem; cursor: pointer;">下一題 →</a>
+      {% else %}
+        <a href="{{ url_for('result') }}" style="display: inline-block; {% if has_prev %}margin-left: 0.5rem;{% endif %}padding: 0.5rem 1rem; background-color: #28a745; color: white; text-decoration: none; border-radius: 0.25rem; cursor: pointer;">查看成績</a>
+      {% endif %}
+    </div>
+    <a href="{{ url_for('index') }}" style="display: inline-block; padding: 0.5rem 1rem; background-color: #dc3545; color: white; text-decoration: none; border-radius: 0.25rem; cursor: pointer;">放棄考試</a>
+  </div>
+
+  <script>
+  function saveAndNavigate(url) {
+    const form = document.getElementById('answer-form');
+    const formData = new FormData(form);
+    
+    console.log('Saving answer and navigating to:', url);
+    console.log('FormData:', formData.get('choice'));
+    
+    // 發送異步請求來保存答案
+    fetch(form.action, {
+      method: 'POST',
+      body: formData
+    })
+    .then(response => {
+      console.log('Answer saved, response status:', response.status);
+      // 答案已保存，現在導航
+      setTimeout(() => {
+        window.location.href = url;
+      }, 100);
+    })
+    .catch(error => {
+      console.error('保存答案時出錯:', error);
+      // 即使出錯也導航
+      setTimeout(() => {
+        window.location.href = url;
+      }, 100);
+    });
+  }
+  </script>
+</article>
+{% endblock %}
